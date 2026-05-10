@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar Tech AI - Tone Designer</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --pedal-accent: #f59e0b;
+            --text-main: #e2e8f0;
+            --text-dim: #64748b;
+            --on-light: #22c55e;
+            --off-light: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #222;
+        }
+
+        h1 { color: var(--pedal-accent); text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+        select, button {
+            width: 100%; padding: 12px; border-radius: 6px; 
+            background: #1a1a1a; color: white; border: 1px solid #333; cursor: pointer;
+        }
+
+        button {
+            background: var(--pedal-accent); color: black; font-weight: bold; font-size: 1.1rem;
+            grid-column: span 2; margin-top: 10px;
+        }
+
+        .pedalboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pedal-card {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .pedal-card.active { border-color: var(--on-light); }
+        .pedal-card.inactive { opacity: 0.5; border-color: #444; }
+
+        .status-dot {
+            height: 10px; width: 10px; border-radius: 50%;
+            display: inline-block; margin-right: 8px;
+        }
+
+        .on { background-color: var(--on-light); box-shadow: 0 0 10px var(--on-light); }
+        .off { background-color: var(--off-light); }
+
+        .pedal-name { font-weight: bold; font-size: 1rem; margin-bottom: 10px; display: block; color: var(--pedal-accent); }
+        
+        .knob-grid { font-size: 0.85rem; color: #ccc; }
+        .knob-item { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #222; }
+        .knob-val { color: var(--pedal-accent); font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Guitar Tech AI</h1>
+    
+    <div class="controls">
+        <div>
+            <label>Mood</label>
+            <select id="mood">
+                <option value="psychedelic">Psychedelic</option>
+                <option value="bluesy">Bluesy / Rock</option>
+                <option value="ambient">Ambient / Shoegaze</option>
+                <option value="metal">Heavy / Dark</option>
+                <option value="clean">Clean / Funk</option>
+            </select>
+        </div>
+        <div>
+            <label>Atmosphère</label>
+            <select id="atmosphere">
+                <option value="tight">Serrée / Directe</option>
+                <option value="spatiale">Spatiale / Large</option>
+                <option value="sale">Sale / Vintage</option>
+                <option value="moderne">Moderne / Précise</option>
+            </select>
+        </div>
+        <button onclick="generateTone()">CALCULER LA CHAÎNE D'EFFETS</button>
+    </div>
+
+    <div id="pedalboard" class="pedalboard"></div>
+</div>
+
+<script>
+    const pedals = [
+        { id: 'rev', name: 'REVERB' },
+        { id: 'del', name: 'DELAY' },
+        { id: 'flg', name: 'FLANGER' },
+        { id: 'cho', name: 'CHORUS' },
+        { id: 'pha', name: 'PHASER' },
+        { id: 'amp', name: 'MICRO AMP (Boost)' },
+        { id: 'od',  name: 'BOSS BD-2 (Overdrive)' },
+        { id: 'oct', name: 'OCTAVE / SHIFTER' },
+        { id: 'wah', name: 'WAH-WAH' }
+    ];
+
+    function generateTone() {
+        const mood = document.getElementById('mood').value;
+        const atmos = document.getElementById('atmosphere').value;
+        const board = document.getElementById('pedalboard');
+        board.innerHTML = '';
+
+        pedals.forEach(p => {
+            let active = false;
+            let settings = {};
+
+            // Logique de sélection simplifiée pour l'exemple
+            switch(p.id) {
+                case 'rev':
+                    active = true;
+                    settings = {
+                        'Type': atmos === 'spatiale' ? 'Church' : 'Room',
+                        'Tone': mood === 'metal' ? '30%' : '60%',
+                        'Decay': atmos === 'spatiale' ? '4.5s' : '1.2s',
+                        'Level': '40%'
+                    };
+                    break;
+                case 'del':
+                    active = (atmos === 'spatiale' || mood === 'psychedelic');
+                    settings = { 'Time': '450ms', 'Level': '30%', 'Feedback': '40%' };
+                    break;
+                case 'od':
+                    active = (mood === 'bluesy' || mood === 'metal' || mood === 'psychedelic');
+                    settings = { 'Gain': mood === 'metal' ? '85%' : '40%', 'Tone': '50%' };
+                    break;
+                case 'cho':
+                    active = (mood === 'clean' || atmos === 'moderne');
+                    settings = { 'Rate': '25%', 'Depth': '60%', 'Width': '50%', 'Mode': 'Modern' };
+                    break;
+                case 'flg':
+                    active = (mood === 'psychedelic' && atmos === 'sale');
+                    settings = { 'Resonance': '70%', 'Rate': '15%', 'Mode': 'Ultra' };
+                    break;
+                case 'amp':
+                    active = (mood === 'bluesy' || mood === 'metal');
+                    settings = { 'Gain': '25%', 'Treble': '60%', 'Bass': '50%', 'Volume': '+6dB' };
+                    break;
+                case 'oct':
+                    active = (mood === 'metal' || mood === 'psychedelic');
+                    settings = { 'Interval': '-1 Octave', 'Mode': 'Pitch Down', 'Wet': '40%', 'Dry': '100%' };
+                    break;
+                case 'wah':
+                    active = (mood === 'bluesy' || mood === 'psychedelic');
+                    settings = { 'Freq': mood === 'bluesy' ? 'Mid-Grave' : 'Aiguë' };
+                    break;
+                case 'pha':
+                    active = (mood === 'psychedelic');
+                    settings = { 'Speed': '20%' };
+                    break;
+            }
+
+            const card = document.createElement('div');
+            card.className = `pedal-card ${active ? 'active' : 'inactive'}`;
+            
+            let settingsHtml = '';
+            for (const [key, val] of Object.entries(settings)) {
+                settingsHtml += `<div class="knob-item"><span>${key}</span><span class="knob-val">${val}</span></div>`;
+            }
+
+            card.innerHTML = `
+                <span class="pedal-name">
+                    <span class="status-dot ${active ? 'on' : 'off'}"></span>${p.name}
+                </span>
+                <div class="knob-grid">
+                    ${active ? settingsHtml : '<div style="color:#555">Pédale éteinte (Bypass)</div>'}
+                </div>
+            `;
+            board.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
+
